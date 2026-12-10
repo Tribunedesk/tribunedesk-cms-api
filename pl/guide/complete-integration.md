@@ -1,4 +1,4 @@
-<!-- translated-from: guide/complete-integration.md sha256:a82016d3090ee4c6 -->
+<!-- translated-from: guide/complete-integration.md sha256:219570f0c4a217ae -->
 # Pełna integracja w dowolnym CMS
 
 Rozdziały poziomów mówią, co znaczy każde pole i każda trasa. Ten rozdział mówi, co pełna integracja robi z nimi na produkcji: co działa w tle, jak filtrować HTML, co każda nowa wysyłka artykułu zmienia we wpisie i jak na brzegach zachowują się zdjęcia, link zwrotny i kategorie. Wtyczka Tribune Desk dla WordPressa trzyma się tych reguł; z nimi zbudujesz to samo zachowanie w dowolnym CMS, także we własnym. Tam, gdzie wtyczka znanym sposobem nie dorasta do reguły, trzymaj się reguły z tego rozdziału, nie wtyczki.
@@ -50,7 +50,7 @@ Do wpisu nie mogą trafić: `<img src="x" onerror="alert(1)">` (atrybut jest usu
 
 1. Zweryfikuj podpis na surowym body (przewodnik 1). Odpowiedz `401` tylko wtedy, gdy podpis się nie zgadza.
 2. Odczytaj body; bez `article_id` albo `html` odpowiedz `400`. Pomijaj pola, których nie znasz.
-3. Weź blokadę artykułu. Jeśli nie zwolni się w ciągu około 20 sekund, odpowiedz `503`: Tribune Desk spróbuje ponownie.
+3. Weź blokadę artykułu. Jeśli nie zwolni się w ciągu około 8 sekund, odpowiedz `503`: Tribune Desk spróbuje ponownie (zobacz [Jeden limit czasu](#jeden-limit-czasu)).
 4. Znajdź wpis po `article_id`. Wpis, który redaktor przeniósł do kosza, też się liczy: przywróć go jako szkic i zaktualizuj, żeby artykuł nigdy nie dostał drugiego wpisu. Jeśli zapisany w nim `sent_at` jest nowszy niż w body, nie stosuj niczego i odpowiedz `2xx` z obecnym stanem wpisu (`status` `updated`).
 5. Przefiltruj HTML i rozwiąż linki jak wyżej.
 6. Utwórz albo zaktualizuj wpis tak, jak mówi tabela niżej, potem zdjęcia, pola SEO i etykietę AI.
@@ -99,11 +99,15 @@ Daj stronie sposób, by to ograniczyć: ustawienie, które nie pozwala Tribune D
 
 Zapisz `asset_id` przy pliku, który znalazłeś albo pobrałeś. Plik, który już miałeś, zachowuje tytuł, tekst alternatywny, podpis i opis: redakcja mogła je poprawić.
 
-**Pobieraj w budżecie.** Pobieraj tylko adresy `https` z hostów z `image_hosts`; odmówiony host zapisz w dzienniku i go nie ponawiaj. W dostawie daj zdjęciu głównemu około 15 sekund, a wszystkim zdjęciom z treści razem około 10 sekund, żeby odpowiedź wyszła w ciągu 30 sekund. Co się nie zmieści, jest zapisywane bez zdjęcia i przychodzi z [ponowienia zdjęć](#zadania-w-tle).
+**Pobieraj w budżecie.** Pobieraj tylko adresy `https` z hostów z `image_hosts`; odmówiony host zapisz w dzienniku i go nie ponawiaj. W dostawie daj wszystkim zdjęciom razem około 12 sekund: najpierw zdjęciom z treści, potem zdjęciu głównemu w czasie, który został (zobacz [Jeden limit czasu](#jeden-limit-czasu)). Co się nie zmieści, jest zapisywane bez zdjęcia i przychodzi z [ponowienia zdjęć](#zadania-w-tle).
 
 **Nazwij i opisz nowe pliki.** Nazwij plik z `filename` albo ze sluga tytułu skróconego do około 60 znaków; rozszerzenie weź z URL, gdy to typ obrazu, inaczej `jpg`. Nie używaj ostatniej części URL: Tribune Desk podaje wiele zdjęć pod tą samą nazwą pliku. Tytuł, tekst alternatywny, podpis i opis ustaw ze zdjęcia na pliku pobranym teraz. Oznacz go jako pochodzący z Tribune Desk, żeby poziom 4 nie odesłał go jako nowego pliku.
 
 **Figury w treści.** `figure` z dokładnie jednym `img` i z `data-td-asset-id` staje się twoim natywnym zdjęciem z tekstem alternatywnym, podpisem i wyrównaniem (`alignleft`, `alignright`, `aligncenter`). `figure` bez `data-td-asset-id` zamieniasz tylko wtedy, gdy plik już jest w twojej bibliotece; nigdy nie pobieraj pliku, na który nikt nie wskazał. Figura, której nie zamieniasz, zostaje bajt w bajt.
+
+## Jeden limit czasu
+
+Tribune Desk czeka na całą odpowiedź na dostawę 30 sekund ([przewodnik 1](1-article-delivery.md)). Czekania jednej dostawy dzielą ten limit, a nie dostają każde własnego: około 8 sekund na blokadę, około 12 sekund na wszystkie zdjęcia i około 5 sekund na link zwrotny wpisu, który dostawa upublicznia ([Zgłaszanie adresów](#zgłaszanie-adresów)). Razem to około 25 sekund, a reszta zostaje na bazę danych i odpowiedź. Jeśli wydłużasz jedno czekanie, skróć inne. Odpowiedź, która przyjdzie za późno, liczy się jako błąd: Tribune Desk wyśle artykuł ponownie, a druga próba trafi na blokadę, którą wciąż trzyma pierwsza. Wtyczka WordPress używa tych liczb.
 
 ## Gdy wpis staje się publiczny
 
