@@ -1,7 +1,7 @@
-<!-- translated-from: VERSIONING.md sha256:648c17f7702926c5 -->
+<!-- translated-from: VERSIONING.md sha256:ff44ceaa3436261c -->
 # Wersjonowanie
 
-> Kontrakt jest **wersją roboczą** (`3.9.2-draft`) i może się zmieniać, dopóki nie zostanie ogłoszony jako stabilny. Nie obiecujemy żadnych dat.
+> Kontrakt jest **wersją roboczą** (`3.10.0-draft`) i może się zmieniać, dopóki nie zostanie ogłoszony jako stabilny. Nie obiecujemy żadnych dat.
 
 Wersja kontraktu to `info.version` w dokumencie OpenAPI i `contract_version` w `GET /v3/cms/status`. Jest zgodna z wersjonowaniem semantycznym:
 

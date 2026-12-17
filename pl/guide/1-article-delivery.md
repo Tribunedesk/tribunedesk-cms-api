@@ -1,4 +1,4 @@
-<!-- translated-from: guide/1-article-delivery.md sha256:837b892ca1cbc654 -->
+<!-- translated-from: guide/1-article-delivery.md sha256:74804b69382a458b -->
 # Poziom 1 – Dostawa artykułu
 
 ## Webhook dostawy artykułu
@@ -23,6 +23,8 @@ To jedyne wywołanie, które Tribune Desk kieruje do ciebie: gdy redaktor klikni
 **Zapisuj pod unikalnym kluczem.** Dwie próby jednej wysyłki mogą na siebie zachodzić (Tribune Desk przestaje czekać po 30 sekundach i ponawia później, choć twoja pierwsza odpowiedź jeszcze powstaje). Trzymaj `article_id` jako unikalny w bazie i blokuj wiersz na czas zapisu, inaczej powstaną dwa wpisy.
 
 **Tryb publikacji.** Redaktor może wybrać, jak wpis zostanie opublikowany: opcjonalne pole `publication` niesie `mode` `draft` (zostaw nieopublikowany), `publish` (opublikuj teraz) albo `schedule` (opublikuj o `at`, ISO 8601 w UTC). Bez tego pola publikuj tak, jak twój CMS robi to dziś. Wpis zaplanowany nie jest jeszcze publiczny, więc kolejna wysyłka tego samego artykułu aktualizuje go jak szkic i może przenieść go na inną godzinę, cofnąć do szkicu albo opublikować od razu. Nigdy nie cofaj publikacji już opublikowanego wpisu z powodu tego pola. `schedule`, którego `at` minął, zanim dostawa do ciebie dotarła, publikujesz od razu; Tribune Desk sam zamienia spóźnioną wysyłkę na `draft`, zanim ją wyśle, więc to rzadkie. Odpowiedz polem `publication` (niżej), żeby redaktor widział, co naprawdę się stało.
+
+**Nie na Facebooka.** Od 3.10.0-draft redaktor może oznaczyć w Tribune Desk artykuł, który ma nie trafić do kolejki Facebooka. W redakcji, w której to włączono, każda dostawa niesie opcjonalne pole `social_queue_exclude`, `true` albo `false`. Jeśli twój CMS ma pole „nie na Facebooka”, zapisz w nim tę wartość przed zapisem, który publikuje wpis, a potem zwróć zapisaną wartość: w `social_queue_exclude` odpowiedzi (albo wyniku w trybie odczytu) i linku zwrotnego. Dostawa bez tego pola znaczy: nie ruszaj swojego pola. CMS bez takiego pola może je pominąć.
 
 **Poziomy.** Nie potrzebujesz wszystkich pól, a każdy poziom działa bez tych powyżej. Poziom 1 (odbiór artykułu) tworzy szkic wpisu z `title`, `html`, `excerpt` i `featured_image`. Poziom 2 (link zwrotny) informuje Tribune Desk, gdzie wpis został opublikowany, aby inne artykuły mogły do niego linkować: odpowiedz z `permalink`. Poziom 3 (pełna treść) korzysta z tych samych dostaw z większą liczbą pól: linki wewnętrzne i boks „Czytaj więcej”, SEO, autor, pochodzenie AI. Poziom 4 (biblioteka mediów) ponownie wykorzystuje pliki, które twój CMS już przechowuje. Pola oznaczone jako *opcjonalne* to dodatki redakcyjne (wpisy do mediów społecznościowych, alternatywne tytuły, fakty), z których możesz skorzystać albo je pominąć. Nowe pola mogą pojawić się w wersji minor, więc ignoruj te, których nie znasz.
 
@@ -84,6 +86,7 @@ Pola oznaczone jako pomijane są nieobecne w treści, a nie `null`, gdy nie maj�
 | `facebook_teasers` | opcjonalne | Wszystkie propozycje teasera na Facebooka. |
 | `raw_facts` | opcjonalne | Fakty, na podstawie których napisano artykuł, po jednym w wierszu. |
 | `related_topics` | opcjonalne | Tematy kontynuacji. |
+| `social_queue_exclude` | opcjonalne | `true` = nie publikuj tego artykułu w mediach społecznościowych (na Facebooku) z kolejki Tribune Desk. Zapisz je w polu „nie na Facebooka” twojego CMS, jeśli takie masz. Brak pola = nie ruszaj tego pola. Zob. *Nie na Facebooka* wyżej. |
 
 ## Treść HTML
 
