@@ -1806,7 +1806,7 @@
             "type": "string"
           },
           "changed_by": {
-            "description": "Today the feed carries `editor` and `model`; a change from the CMS or an import never enters it. A repeated current value says `editor`, whoever wrote it.",
+            "description": "Today the feed carries `editor` and `model`; a change from the CMS or an import never enters it, except a caption with a licence credit added by an import, which says `editor`. A repeated current value says `editor`, whoever wrote it.",
             "enum": [
               "editor",
               "model",
@@ -3153,6 +3153,7 @@
             "type": "boolean"
           },
           "td_to_cms_editor_files": {
+            "description": "Sends images uploaded by editors, and photos from Wikimedia Commons and Flickr once an article uses them. Needs `new_files_td_to_cms`.",
             "title": "Td To Cms Editor Files",
             "type": "boolean"
           },
@@ -3268,6 +3269,7 @@
             "type": "boolean"
           },
           "td_to_cms_editor_files": {
+            "description": "Sends images uploaded by editors, and photos from Wikimedia Commons and Flickr once an article uses them. Needs `new_files_td_to_cms`.",
             "title": "Td To Cms Editor Files",
             "type": "boolean"
           },
@@ -3696,7 +3698,7 @@
   "info": {
     "description": "Contract between a CMS and Tribune Desk. The CMS is the client: it polls changes with a cursor (`GET /changes`) and sends its own.\n\n**Authentication:** `Authorization: Bearer tdcms_...`. A super admin issues the token for one organization with scopes `media:read`, `media:write`, `settings:read`, `settings:write`, `backfill:write`, `articles:read`, `articles:write`.\n\n**Limits:** 600 requests per minute per token (`429` with `Retry-After`).\n\n**Errors:** every error of every route has the body `ApiError` (`code`, `message`, `retry_after`).\n\nOperations marked `x-status: planned` require their scope but answer `501 not_implemented`.",
     "title": "Tribune Desk CMS API",
-    "version": "3.10.0-draft"
+    "version": "3.10.3-draft"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -5239,7 +5241,7 @@
     },
     "/v3/cms/media/push-existing": {
       "post": {
-        "description": "Queues up to 1000 files as `new_asset` changes, oldest first; `queued` says how many. Send `next_after` back as `after` until it is `null`: that ends the run, not `queued`. It skips files already linked and files whose change you have not acknowledged yet, so it does not duplicate. A file you acknowledged without linking it is not offered again within a run, so a file you cannot download does not block the rest; a new run, without `after`, offers it again. Only images allowed by the settings (`new_files_td_to_cms` with `td_to_cms_editor_files` or `td_to_cms_graphics`) are queued. Keep polling with your cursor: a poll without a cursor starts from now and skips what was queued. Files only add, so `mass_change_threshold` does not apply and `held_batch_id` stays `null`. `409 state_conflict` when the integration is not enabled or `GET /changes` has not been polled yet: poll first, so you hold a cursor from before the queued files. `422 validation_error`: an invalid `after`.",
+        "description": "Queues up to 1000 files as `new_asset` changes, oldest first; `queued` says how many. Send `next_after` back as `after` until it is `null`: that ends the run, not `queued`. It skips files already linked and files whose change you have not acknowledged yet, so it does not duplicate. A file you acknowledged without linking it is not offered again within a run, so a file you cannot download does not block the rest; a new run, without `after`, offers it again. Only images allowed by the settings (`new_files_td_to_cms` with `td_to_cms_editor_files` or `td_to_cms_graphics`) are queued, and never photos from Wikimedia Commons or Flickr: they arrive once an article uses them. Keep polling with your cursor: a poll without a cursor starts from now and skips what was queued. Files only add, so `mass_change_threshold` does not apply and `held_batch_id` stays `null`. `409 state_conflict` when the integration is not enabled or `GET /changes` has not been polled yet: poll first, so you hold a cursor from before the queued files. `422 validation_error`: an invalid `after`.",
         "operationId": "pushExisting",
         "requestBody": {
           "content": {

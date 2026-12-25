@@ -2,6 +2,45 @@
 
 Changes of the Tribune Desk CMS API contract, newest first. Versions follow [Versioning](VERSIONING.md).
 
+## 3.10.3-draft – 2026-12-24
+
+- `GET /v3/cms/settings`: when Tribune Desk turns the integration on for an organization that has no settings yet, `new_files_cms_to_td` now starts off. Until someone turns it on, `POST /v3/cms/media` answers `rejected` with `new_files_disabled` for new files. Settings already saved do not change, also when an integration is turned off and on again. [Settings](guide/4-media-library.md#settings).
+- No shape changes.
+
+**Integrators:**
+
+- `L4`: if your CMS should send its new photos to Tribune Desk, have `new_files_cms_to_td` turned on after the integration is enabled.
+
+## 3.10.2-draft – 2026-12-23
+
+- `GET /v3/cms/changes`: a photo from Wikimedia Commons or Flickr now arrives as a `new_asset` once it is used in an article, when `new_files_td_to_cms` and `td_to_cms_editor_files` are on, also when the photo is older than the integration. A photo only added to the library is not sent. If your CMS took the change but did not link the file, the next article that uses the photo sends it again. `POST /v3/cms/media/push-existing` does not queue these photos. Photos used in articles before this version do not arrive by themselves; Tribune Desk can queue them for your organization. [Taking files from Tribune Desk](guide/4-media-library.md#taking-files-from-tribune-desk).
+- `GET /v3/cms/changes`: the `caption` of a photo from Wikimedia Commons or Flickr now arrives with its author, in `new_asset` and in `fields`, when `caption` is on in `fields_td_to_cms`. If an editor removed the author, Tribune Desk adds it again; an empty caption arrives as the author alone. An uploaded file that later gained a licence carries its credit in `caption` too. A credit added by an import has `changed_by` `editor` and raises the version of `caption`. Before, the caption added with the photo was not sent, and an editor's caption was sent without the author. A `resync` compares with the caption that has the author, so an added author is not a difference.
+- `POST /v3/cms/media/fields`: for a photo from Wikimedia Commons or Flickr the `winning_value` of a `caption` also carries the author, and the caption sent back with only the added author is `unchanged`.
+- `generated_images[].url`, `featured_image.url` and `src` in `html`: when Tribune Desk sends its own copy instead of a source your CMS does not accept, the address is now lasting and the same in every send, if its host is in `image_hosts`; otherwise it is still a signed address valid for 24 hours. An `<img>` of a file that only your CMS still holds now arrives with the address in your CMS, as the main image already did. A file your CMS reported as deleted, or that Tribune Desk no longer finds at its address, keeps the address from the article, in `html` and as the main image. If that address is the one in your CMS and Tribune Desk has its own copy, the image comes again with the address of that copy. [Where images come from](guide/1-article-delivery.md#where-images-come-from).
+- `featured_image` in the answer to a delivery and in `POST /v3/cms/articles/{article_id}/result`: a `url` on a file host the super admin set for your organization is now accepted, as in `POST /v3/cms/media/{asset_id}/link`. Before, only the host of the webhook and the organization's domain were.
+- No shape changes.
+
+**Integrators:**
+
+- `L4`: expect `new_asset` for photos from Wikimedia Commons and Flickr; take the file and link it as any other.
+- `L4`: store the `caption` as it arrives and show it with the photo; it carries the author the licence requires.
+
+## 3.10.1-draft – 2026-12-22
+
+- `generated_images[]` and `featured_image`: for a photo the media library knows, `title`, `alt`, `caption` and `description` come from the library. They can change between two sends of the same article, because a correction made in the library reaches every article that uses the photo; a title, alt text or description cleared in the library is no longer sent (the field is omitted). The caption is the finished one, with the credit the licence requires. When the caption is cleared in the library, the source or author credit is sent instead; the field is omitted only when there is none. An image added to the article before this version keeps its own texts, and only its empty ones are filled from the library. [Level 1, Texts of images](guide/1-article-delivery.md).
+- `html`: an `<img>` with a missing or empty `alt` can arrive with the alternative text from the library, also when an editor left it empty on purpose. An `alt` that has a text and the `figcaption` do not change.
+- `model_texts_to_cms: never` now also covers these texts and the filled `alt`: texts written by the Tribune Desk model are not sent with an article. The source or licence credit is still sent. [Settings](guide/4-media-library.md#settings).
+- More images carry `asset_id` and `cms_media_id` (in `html`: `data-td-asset-id` and `data-td-cms-media-id`): also a main image known by its address in your CMS or in Tribune Desk, and a file in the Tribune Desk trash that your CMS already holds.
+- `GET /v3/cms/changes`: the `mime_type` of a `new_asset` can now be `image/gif`, when an editor uploads a GIF to an article and `new_files_td_to_cms` and `td_to_cms_editor_files` are on. `POST /v3/cms/media` still rejects a GIF with `mime`. [Taking files from Tribune Desk](guide/4-media-library.md#taking-files-from-tribune-desk).
+- The main image can change place: when an editor chooses a new one, the previous one usually stays as the second entry of `generated_images`.
+- After `POST /v3/cms/media/{asset_id}/link`, Tribune Desk keeps its own copy of a file placed in an article, also when `keep_copies_in_td` is off. Before, it removed the copy once the check of your URL passed. [Taking files from Tribune Desk](guide/4-media-library.md#taking-files-from-tribune-desk).
+- No shape changes.
+
+**Integrators:**
+
+- `L1`: on a new send take the main image from `featured_image`, and do not assume that an image keeps its place in `generated_images` or its texts.
+- `L4`: accept `image/gif` in `new_asset`; if your library does not take GIF files, skip that change and move the cursor on.
+
 ## 3.10.0-draft – 2026-12-16
 
 - New optional field `social_queue_exclude` in `ArticleDelivery`: `true` = do not post this article on social media (Facebook) from Tribune Desk's queue. An editor (or an automation through Tribune Desk) sets it in Tribune Desk. Tribune Desk sends it in every delivery, `true` or `false`, only to newsrooms where it is switched on; other deliveries are unchanged. Store it in your CMS's "do not post on Facebook" field before the write that publishes the post, then report the same value in your answer and in the link back. Omitted = leave the field alone. [Level 1, Do not post on Facebook](guide/1-article-delivery.md). The sample body [`examples/payloads/article-delivered.json`](examples/payloads/article-delivered.json) carries it.
